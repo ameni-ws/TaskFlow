@@ -1,0 +1,21 @@
+<div class="mb-6">
+  <input
+    type="text"
+    placeholder="Rechercher un projet..."
+    [(ngModel)]="searchTerm"
+    class="w-full rounded-lg border border-gray-300 bg-white px-4 py-2 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
+  />
+</div>
+
+<div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+  @for (project of filteredProjects(); track project.id) {
+    <app-project-card
+      [project]="project"
+      (projectSelected)="onProjectSelected($event)"
+    ></app-project-card>
+  } @empty {
+    <div class="col-span-full">
+      <app-empty-state message="Aucun projet trouvé."></app-empty-state>
+    </div>
+  }
+</div>
