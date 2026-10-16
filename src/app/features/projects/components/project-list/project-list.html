@@ -1,16 +1,17 @@
-<div class="mb-6">
-  <input
-    type="text"
-    placeholder="Rechercher un projet..."
-    [(ngModel)]="searchTerm"
-    class="w-full rounded-lg border border-gray-300 bg-white px-4 py-2 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
-  />
+<div class="mb-6 max-w-md">
+  <app-search-box [(value)]="searchTerm" placeholder="Rechercher un projet..." />
 </div>
 
-<div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+<div class="mb-4 flex items-center gap-2">
+  <h2 class="text-base font-extrabold">Tous les projets</h2>
+  <span class="rounded bg-line px-2 py-0.5 text-xs text-muted-ink">{{ filteredProjects().length }}</span>
+</div>
+
+<div class="grid grid-cols-1 items-start gap-5 md:grid-cols-2 xl:grid-cols-3">
   @for (project of filteredProjects(); track project.id) {
     <app-project-card
       [project]="project"
+      [users]="users()"
       (projectSelected)="onProjectSelected($event)"
     ></app-project-card>
   } @empty {
@@ -19,3 +20,16 @@
     </div>
   }
 </div>
+
+@if (selectedProject(); as project) {
+  <app-modal [title]="project.name" [subtitle]="project.description" (closed)="closeDetails()">
+    <div class="mb-3">
+      <app-status-badge [label]="project.status" [variant]="statusVariant(project.status)" />
+    </div>
+    @if (project.tasks.length > 0) {
+      <app-task-list [tasks]="project.tasks" [users]="users()"></app-task-list>
+    } @else {
+      <app-empty-state message="Aucune tâche pour le moment" [compact]="true"></app-empty-state>
+    }
+  </app-modal>
+}

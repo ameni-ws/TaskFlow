@@ -1,0 +1,54 @@
+<article
+  class="flex h-full flex-col overflow-hidden rounded-lg border border-line bg-white shadow-soft transition hover:-translate-y-0.5 hover:border-primary/30"
+>
+  <div class="p-5 pb-0">
+    <div class="mb-3 flex items-center justify-between">
+      <app-avatar [user]="user()" [large]="true" />
+      <app-status-badge
+        [label]="user().active ? 'Actif' : 'Inactif'"
+        [variant]="user().active ? 'done' : 'off'"
+      />
+    </div>
+
+    <h2 class="text-lg font-extrabold">{{ user().name }}</h2>
+    <p class="text-sm text-muted-ink">{{ user().role }} · {{ user().email }}</p>
+
+    <div class="my-4 grid grid-cols-3 gap-2 text-center">
+      <div class="rounded-md bg-muted py-2 text-muted-ink">
+        <strong class="block text-lg">{{ todoCount() }}</strong>
+        <small class="text-xs">À faire</small>
+      </div>
+      <div class="rounded-md bg-mist py-2 text-primary">
+        <strong class="block text-lg">{{ inProgressCount() }}</strong>
+        <small class="text-xs">En cours</small>
+      </div>
+      <div class="rounded-md bg-mint py-2 text-mint-ink">
+        <strong class="block text-lg">{{ doneCount() }}</strong>
+        <small class="text-xs">Terminées</small>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex-1 px-5 pb-3">
+    @for (group of groups(); track group.projectId) {
+      <app-user-project-group
+        [projectName]="group.projectName"
+        [tasks]="group.tasks"
+      ></app-user-project-group>
+    } @empty {
+      <app-empty-state message="Aucune tâche assignée" [compact]="true"></app-empty-state>
+    }
+  </div>
+
+  <div class="flex items-center justify-between border-t border-line bg-surface px-5 py-3">
+    <span class="text-xs text-muted-ink">{{ totalCount() }} tâches assignées</span>
+    <button
+      type="button"
+      (click)="selectUser()"
+      class="inline-flex items-center gap-1 text-sm font-bold text-primary transition hover:underline"
+    >
+      Sélectionner
+      <app-icon name="arrow-up-right" [size]="14" />
+    </button>
+  </div>
+</article>
