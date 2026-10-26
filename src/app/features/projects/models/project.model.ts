@@ -7,5 +7,7 @@ export interface Project {
   name: string;
   description: string;
   status: ProjectStatus;
+  startDate: string; // 'YYYY-MM-DD'
+  budget: number; // TND
   tasks: Task[];
 }

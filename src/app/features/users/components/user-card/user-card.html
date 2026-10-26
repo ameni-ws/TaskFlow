@@ -3,15 +3,26 @@
 >
   <div class="p-5 pb-0">
     <div class="mb-3 flex items-center justify-between">
-      <app-avatar [user]="user()" [large]="true" />
-      <app-status-badge
-        [label]="user().active ? 'Actif' : 'Inactif'"
-        [variant]="user().active ? 'done' : 'off'"
-      />
+      <span
+        class="grid size-10 place-items-center rounded-full text-sm font-extrabold text-white"
+        [ngStyle]="{ 'background-color': roleColor() }"
+        [title]="user().role"
+      >
+        {{ user().name | initials }}
+      </span>
+      <span
+        class="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-bold"
+        [ngClass]="
+          user().active ? 'bg-green-100 text-green-800' : 'bg-gray-200 text-gray-600'
+        "
+      >
+        <i class="size-1.5 rounded-full bg-current"></i>
+        {{ user().active ? 'Actif' : 'Inactif' }}
+      </span>
     </div>
 
-    <h2 class="text-lg font-extrabold">{{ user().name }}</h2>
-    <p class="text-sm text-muted-ink">{{ user().role }} · {{ user().email }}</p>
+    <h2 class="text-lg font-extrabold">{{ user().name | titlecase }}</h2>
+    <p class="text-sm text-muted-ink">{{ user().role }} · {{ user().email | lowercase }}</p>
 
     <div class="my-4 grid grid-cols-3 gap-2 text-center">
       <div class="rounded-md bg-muted py-2 text-muted-ink">

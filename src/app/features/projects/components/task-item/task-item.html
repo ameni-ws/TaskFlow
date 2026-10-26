@@ -1,0 +1,97 @@
+<div
+  appHighlight="#f5f7ff"
+  [appOverdue]="task().dueDate"
+  [overdueDone]="task().status === 'Terminé'"
+  #overdue="appOverdue"
+  class="flex items-start gap-3 rounded-md border border-l-4 border-line bg-white p-3 transition"
+  [ngClass]="borderClass(task().status)"
+>
+  <span
+    class="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border-[1.5px] {{ dotClass(task().status) }}"
+    [appTooltip]="'Statut : ' + task().status"
+  >
+    @if (task().status === 'Terminé') {
+      <app-icon name="check" [size]="12" />
+    } @else if (task().status === 'En cours') {
+      <i class="size-1.5 rounded-full bg-current"></i>
+    }
+  </span>
+
+  <div class="min-w-0 flex-1">
+    <p
+      class="text-sm font-semibold"
+      [class.text-muted-ink]="task().status === 'Terminé'"
+      [class.line-through]="task().status === 'Terminé'"
+    >
+      {{ task().title }}
+    </p>
+
+    @if (task().description) {
+      <p class="mt-0.5 text-xs text-muted-ink">{{ task().description | truncate: 40 }}</p>
+    }
+
+    <p class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-ink">
+      <span class="font-semibold {{ priorityClass(task().priority) }}">
+        @switch (task().priority) {
+          @case ('Haute') {
+            ▲ Haute
+          }
+          @case ('Moyenne') {
+            ● Moyenne
+          }
+          @default {
+            ▼ Basse
+          }
+        }
+      </span>
+      <app-task-status-badge [status]="task().status" />
+    </p>
+
+    <p
+      class="mt-1 text-xs"
+      [class.text-red-600]="overdue.isOverdue()"
+      [class.font-semibold]="overdue.isOverdue()"
+    >
+      @if (task().dueDate; as due) {
+        {{ due | date: 'dd/MM/yyyy' }} · {{ due | deadline }}
+      } @else {
+        Aucune échéance
+      }
+    </p>
+
+    <!-- Progress indicator driven by the status (ngStyle) -->
+    <div class="mt-2 h-1 w-full rounded-full bg-gray-200">
+      <div class="h-1 rounded-full transition-all" [ngStyle]="progressStyle()"></div>
+    </div>
+
+    @if (editable()) {
+      <div class="mt-2 flex flex-wrap gap-2">
+        <button
+          type="button"
+          (click)="changeStatus()"
+          [appTooltip]="'Passer au statut suivant'"
+          class="inline-flex items-center gap-1 rounded-md border border-line px-2 py-1 text-xs font-bold text-primary transition hover:bg-primary-soft"
+        >
+          Passer à « {{ nextStatus() }} »
+        </button>
+        <button
+          type="button"
+          (click)="deleteTask()"
+          [appTooltip]="'Retirer la tâche du projet'"
+          class="inline-flex items-center gap-1 rounded-md border border-red-200 px-2 py-1 text-xs font-bold text-red-600 transition hover:bg-red-50"
+        >
+          Supprimer
+        </button>
+      </div>
+    }
+  </div>
+
+  @if (showAssignee()) {
+    <div class="flex shrink-0 items-center gap-2">
+      <span class="hidden text-xs text-muted-ink sm:inline">
+        {{ assignee()?.name ?? 'Non assignée' }}
+      </span>
+      <app-avatar [user]="assignee()" />
+    </div>
+  }
+</div>

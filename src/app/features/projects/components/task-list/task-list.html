@@ -1,44 +1,14 @@
-@if (tasks().length === 0) {
-  <p class="py-3 text-sm italic text-muted-ink">Aucune tâche.</p>
-} @else {
-  <ul>
-    @for (task of tasks(); track task.id) {
-      <li class="flex items-center gap-3 border-t border-line py-3 first:border-t-0">
-        <span
-          class="grid size-5 shrink-0 place-items-center rounded-full border-[1.5px] {{ dotClass(task.status) }}"
-          [title]="task.status"
-        >
-          @if (task.status === 'Terminé') {
-            <app-icon name="check" [size]="12" />
-          } @else if (task.status === 'En cours') {
-            <i class="size-1.5 rounded-full bg-current"></i>
-          }
-        </span>
-
-        <div class="min-w-0 flex-1">
-          <p
-            class="text-sm font-semibold"
-            [class.text-muted-ink]="task.status === 'Terminé'"
-            [class.line-through]="task.status === 'Terminé'"
-          >
-            {{ task.title }}
-          </p>
-          <p class="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-muted-ink">
-            <span class="inline-flex items-center gap-1 font-semibold {{ priorityClass(task.priority) }}">
-              <app-icon name="flag" [size]="11" />
-              {{ task.priority }}
-            </span>
-            <span>· {{ task.status }}</span>
-          </p>
-        </div>
-
-        @if (showAssignee()) {
-          <div class="flex shrink-0 items-center gap-2">
-            <span class="hidden text-xs text-muted-ink sm:inline">{{ assigneeName(task) }}</span>
-            <app-avatar [user]="assignee(task)" />
-          </div>
-        }
-      </li>
-    }
-  </ul>
-}
+<div class="space-y-2">
+  @for (task of tasks(); track task.id) {
+    <app-task-item
+      [task]="task"
+      [assignee]="assignee(task)"
+      [showAssignee]="showAssignee()"
+      [editable]="canChangeStatus()"
+      (taskStatusChange)="onStatusChange(task.id, $event)"
+      (taskDelete)="taskDelete.emit(task.id)"
+    ></app-task-item>
+  } @empty {
+    <p class="py-3 text-sm italic text-muted-ink">Aucune tâche</p>
+  }
+</div>

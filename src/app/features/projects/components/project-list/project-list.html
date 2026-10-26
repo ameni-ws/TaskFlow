@@ -2,9 +2,25 @@
   <app-search-box [(value)]="searchTerm" placeholder="Rechercher un projet..." />
 </div>
 
-<div class="mb-4 flex items-center gap-2">
+<div class="mb-4 flex flex-wrap items-center gap-2">
   <h2 class="text-base font-extrabold">Tous les projets</h2>
   <span class="rounded bg-line px-2 py-0.5 text-xs text-muted-ink">{{ filteredProjects().length }}</span>
+
+  <div class="ml-auto flex gap-1 rounded-lg bg-line p-1">
+    @for (filter of taskFilters; track filter.value) {
+      <button
+        type="button"
+        (click)="taskFilter.set(filter.value)"
+        class="rounded-md px-3 py-1.5 text-xs font-bold transition"
+        [class.bg-white]="taskFilter() === filter.value"
+        [class.text-ink]="taskFilter() === filter.value"
+        [class.shadow-soft]="taskFilter() === filter.value"
+        [class.text-muted-ink]="taskFilter() !== filter.value"
+      >
+        {{ filter.label }}
+      </button>
+    }
+  </div>
 </div>
 
 <div class="grid grid-cols-1 items-start gap-5 md:grid-cols-2 xl:grid-cols-3">
@@ -13,6 +29,9 @@
       [project]="project"
       [users]="users()"
       (projectSelected)="onProjectSelected($event)"
+      [taskFilter]="taskFilter()"
+      (taskStatusChange)="onTaskStatusChange($event)"
+      (taskDelete)="onTaskDelete($event)"
     ></app-project-card>
   } @empty {
     <div class="col-span-full">
@@ -27,7 +46,15 @@
       <app-status-badge [label]="project.status" [variant]="statusVariant(project.status)" />
     </div>
     @if (project.tasks.length > 0) {
-      <app-task-list [tasks]="project.tasks" [users]="users()"></app-task-list>
+      <app-task-list
+        [tasks]="project.tasks"
+        [users]="users()"
+        [canChangeStatus]="true"
+        (taskStatusChange)="
+          onTaskStatusChange({ projectId: project.id, taskId: $event.taskId, status: $event.status })
+        "
+        (taskDelete)="onTaskDelete({ projectId: project.id, taskId: $event })"
+      ></app-task-list>
     } @else {
       <app-empty-state message="Aucune tâche pour le moment" [compact]="true"></app-empty-state>
     }
