@@ -3,9 +3,9 @@ import { ProjectService } from '../../../../core/services/project.service';
 import { UserService } from '../../../../core/services/user.service';
 import { EmptyState } from '../../../../shared/components/empty-state/empty-state';
 import { Modal } from '../../../../shared/components/modal/modal';
+import { RequestState } from '../../../../shared/components/request-state/request-state';
 import { SearchBox } from '../../../../shared/components/search-box/search-box';
 import { StatusBadge } from '../../../../shared/components/status-badge/status-badge';
-import { Project } from '../../../projects/models/project.model';
 import { User } from '../../models/user.model';
 import { groupTasksByProject } from '../../utils/user-tasks';
 import { UserCard } from '../user-card/user-card';
@@ -13,15 +13,15 @@ import { UserProjectGroup } from '../user-project-group/user-project-group';
 
 @Component({
   selector: 'app-user-list',
-  imports: [SearchBox, UserCard, EmptyState, Modal, StatusBadge, UserProjectGroup],
+  imports: [SearchBox, UserCard, EmptyState, Modal, StatusBadge, UserProjectGroup, RequestState],
   templateUrl: './user-list.html',
 })
 export class UserList {
   private userService = inject(UserService);
-  private projectService = inject(ProjectService);
+  projectService = inject(ProjectService);
 
-  users = signal<User[]>([]);
-  projects = signal<Project[]>([]);
+  users = this.userService.users;
+  projects = this.projectService.projects;
   searchTerm = signal('');
   selectedUser = signal<User | null>(null);
 
@@ -35,9 +35,18 @@ export class UserList {
     return user ? groupTasksByProject(this.projects(), user.id) : [];
   });
 
-  constructor() {
-    this.userService.getUsers().subscribe((users) => this.users.set(users));
-    this.projectService.getProjects().subscribe((projects) => this.projects.set(projects));
+  // This view needs both requests: users and projects.
+  loading = computed(() => this.userService.loading() || this.projectService.loading());
+  error = computed(() => this.userService.error() ?? this.projectService.error());
+
+  // Only the requests that failed are sent again.
+  retry(): void {
+    if (this.userService.error()) {
+      this.userService.loadUsers();
+    }
+    if (this.projectService.error()) {
+      this.projectService.loadProjects();
+    }
   }
 
   onUserSelected(user: User): void {

@@ -1,3 +1,5 @@
+<app-request-state [loading]="loading()" [error]="error()" (retry)="retry()" />
+
 <div class="mb-6 max-w-md">
   <app-search-box [(value)]="searchTerm" placeholder="Rechercher un utilisateur..." />
 </div>
@@ -15,11 +17,16 @@
       (userSelected)="onUserSelected($event)"
     ></app-user-card>
   } @empty {
-    <div class="col-span-full">
-      <app-empty-state message="Aucun utilisateur trouvé."></app-empty-state>
-    </div>
+    @if (!loading() && !error()) {
+      <div class="col-span-full">
+        <app-empty-state message="Aucun utilisateur trouvé."></app-empty-state>
+      </div>
+    }
   }
 </div>
+
+<!-- Same id as in ProjectList: providedIn: 'root' gives a single instance -->
+<p class="mt-4 text-right text-xs text-muted-ink">ProjectService #{{ projectService.instanceId }}</p>
 
 @if (selectedUser(); as user) {
   <app-modal [title]="user.name" [subtitle]="user.role + ' · ' + user.email" (closed)="closeDetails()">

@@ -31,3 +31,47 @@
     -webkit-font-smoothing: antialiased;
   }
 }
+
+/* Dark theme (ThemeService): the Tailwind colour variables are redefined. */
+.dark {
+  color-scheme: dark;
+
+  --color-white: oklch(0.25 0.02 265);
+  --color-surface: oklch(0.2 0.018 265);
+  --color-ink: oklch(0.93 0.008 260);
+  --color-muted: oklch(0.31 0.02 265);
+  --color-muted-ink: oklch(0.72 0.02 264);
+  --color-line: oklch(0.35 0.022 265);
+
+  --color-primary: oklch(0.7 0.16 264);
+  --color-primary-soft: oklch(0.32 0.06 265);
+
+  --color-mist: oklch(0.31 0.05 264);
+  --color-mint: oklch(0.31 0.04 165);
+  --color-mint-ink: oklch(0.82 0.1 167);
+  --color-blush: oklch(0.31 0.045 13);
+  --color-blush-ink: oklch(0.78 0.11 16);
+  --color-sun: oklch(0.32 0.05 94);
+  --color-sun-ink: oklch(0.85 0.11 85);
+
+  --color-gray-200: oklch(0.36 0.02 265);
+  --color-gray-600: oklch(0.82 0.015 265);
+  --color-green-100: oklch(0.33 0.06 155);
+  --color-green-800: oklch(0.87 0.1 155);
+  --color-red-50: oklch(0.28 0.05 25);
+  --color-red-200: oklch(0.45 0.1 25);
+  --color-red-600: oklch(0.75 0.15 25);
+}
+
+/* Elements that must stay white or dark in both themes. */
+.dark .text-white {
+  color: #fff;
+}
+
+.dark .bg-ink {
+  background-color: #000;
+}
+
+.dark .bg-ink\/35 {
+  background-color: rgb(0 0 0 / 0.6);
+}

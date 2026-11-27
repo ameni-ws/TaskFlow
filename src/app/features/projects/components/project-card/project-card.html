@@ -6,7 +6,30 @@
       <span class="grid size-10 place-items-center rounded-lg {{ iconToneClass() }}">
         <app-icon [name]="look().icon" [size]="20" />
       </span>
-      <app-status-badge [label]="project().status" [variant]="statusVariant(project().status)" />
+      <div class="flex items-center gap-2">
+        <app-status-badge [label]="project().status" [variant]="statusVariant(project().status)" />
+        <button
+          type="button"
+          (click)="toggleFavorite()"
+          [attr.aria-label]="
+            favoritesService.isFavorite(project().id) ? 'Retirer des favoris' : 'Ajouter aux favoris'
+          "
+          class="grid size-8 place-items-center rounded-md text-lg leading-none transition hover:bg-sun"
+          [class.text-amber-500]="favoritesService.isFavorite(project().id)"
+          [class.text-muted-ink]="!favoritesService.isFavorite(project().id)"
+        >
+          {{ favoritesService.isFavorite(project().id) ? '★' : '☆' }}
+        </button>
+        <button
+          type="button"
+          (click)="deleteProject()"
+          aria-label="Supprimer le projet"
+          title="Supprimer le projet"
+          class="grid size-8 place-items-center rounded-md text-muted-ink transition hover:bg-red-50 hover:text-red-600"
+        >
+          <app-icon name="trash" [size]="16" />
+        </button>
+      </div>
     </div>
 
     <h2 class="mb-1 text-lg font-extrabold">{{ project().name | uppercase }}</h2>

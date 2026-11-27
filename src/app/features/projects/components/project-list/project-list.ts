@@ -1,11 +1,14 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { FavoritesService } from '../../../../core/services/favorites.service';
+import { NotificationService } from '../../../../core/services/notification.service';
 import { ProjectService } from '../../../../core/services/project.service';
+import { RecentProjectsService } from '../../../../core/services/recent-projects.service';
 import { UserService } from '../../../../core/services/user.service';
 import { EmptyState } from '../../../../shared/components/empty-state/empty-state';
 import { Modal } from '../../../../shared/components/modal/modal';
+import { RequestState } from '../../../../shared/components/request-state/request-state';
 import { SearchBox } from '../../../../shared/components/search-box/search-box';
 import { StatusBadge } from '../../../../shared/components/status-badge/status-badge';
-import { User } from '../../../users/models/user.model';
 import { Project, ProjectStatus } from '../../models/project.model';
 import { ProjectTaskRef, ProjectTaskStatusChange, TaskFilter } from '../../models/task.model';
 import { ProjectCard } from '../project-card/project-card';
@@ -13,15 +16,19 @@ import { TaskList } from '../task-list/task-list';
 
 @Component({
   selector: 'app-project-list',
-  imports: [SearchBox, ProjectCard, EmptyState, Modal, TaskList, StatusBadge],
+  imports: [SearchBox, ProjectCard, EmptyState, Modal, TaskList, StatusBadge, RequestState],
   templateUrl: './project-list.html',
 })
 export class ProjectList {
-  private projectService = inject(ProjectService);
+  projectService = inject(ProjectService);
   private userService = inject(UserService);
+  private favoritesService = inject(FavoritesService);
+  private recentProjectsService = inject(RecentProjectsService);
+  private notificationService = inject(NotificationService);
 
-  projects = signal<Project[]>([]);
-  users = signal<User[]>([]);
+  // Read directly from the services: no local copy to keep in sync.
+  projects = this.projectService.projects;
+  users = this.userService.users;
   searchTerm = signal('');
   taskFilter = signal<TaskFilter>('all');
   readonly taskFilters: { value: TaskFilter; label: string }[] = [
@@ -42,42 +49,24 @@ export class ProjectList {
     return this.projects().filter((project) => project.name.toLowerCase().includes(term));
   });
 
-  constructor() {
-    this.projectService.getProjects().subscribe((projects) => {
-      this.projects.set(projects);
-    });
-    this.userService.getUsers().subscribe((users) => {
-      this.users.set(users);
-    });
-  }
-
   onProjectSelected(project: Project): void {
     this.selectedProjectId.set(project.id);
+    this.recentProjectsService.add(project.id);
   }
 
-  // Immutable update: new array, new project and new task objects, nothing is mutated.
-  onTaskStatusChange({ projectId, taskId, status }: ProjectTaskStatusChange): void {
-    this.projects.update((projects) =>
-      projects.map((project) =>
-        project.id !== projectId
-          ? project
-          : {
-              ...project,
-              tasks: project.tasks.map((task) => (task.id === taskId ? { ...task, status } : task)),
-            },
-      ),
-    );
+  onProjectDelete(project: Project): void {
+    this.projectService.deleteProject(project.id);
+    this.favoritesService.remove(project.id);
+    this.recentProjectsService.remove(project.id);
+    this.notificationService.show(`Projet « ${project.name} » supprimé`);
   }
 
-  // Immutable removal of one task from one project.
-  onTaskDelete({ projectId, taskId }: ProjectTaskRef): void {
-    this.projects.update((projects) =>
-      projects.map((project) =>
-        project.id !== projectId
-          ? project
-          : { ...project, tasks: project.tasks.filter((task) => task.id !== taskId) },
-      ),
-    );
+  onTaskStatusChange(change: ProjectTaskStatusChange): void {
+    this.projectService.changeTaskStatus(change);
+  }
+
+  onTaskDelete(task: ProjectTaskRef): void {
+    this.projectService.deleteTask(task);
   }
 
   closeDetails(): void {

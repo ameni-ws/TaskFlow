@@ -1,3 +1,9 @@
+<app-request-state
+  [loading]="projectService.loading()"
+  [error]="projectService.error()"
+  (retry)="projectService.loadProjects()"
+/>
+
 <div class="mb-6 max-w-md">
   <app-search-box [(value)]="searchTerm" placeholder="Rechercher un projet..." />
 </div>
@@ -32,13 +38,19 @@
       [taskFilter]="taskFilter()"
       (taskStatusChange)="onTaskStatusChange($event)"
       (taskDelete)="onTaskDelete($event)"
+      (projectDelete)="onProjectDelete($event)"
     ></app-project-card>
   } @empty {
-    <div class="col-span-full">
-      <app-empty-state message="Aucun projet trouvé."></app-empty-state>
-    </div>
+    @if (!projectService.loading() && !projectService.error()) {
+      <div class="col-span-full">
+        <app-empty-state message="Aucun projet trouvé."></app-empty-state>
+      </div>
+    }
   }
 </div>
+
+<!-- Same id as in UserList: providedIn: 'root' gives a single instance -->
+<p class="mt-4 text-right text-xs text-muted-ink">ProjectService #{{ projectService.instanceId }}</p>
 
 @if (selectedProject(); as project) {
   <app-modal [title]="project.name" [subtitle]="project.description" (closed)="closeDetails()">

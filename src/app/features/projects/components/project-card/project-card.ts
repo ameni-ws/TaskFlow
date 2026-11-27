@@ -1,5 +1,7 @@
 import { CurrencyPipe, DatePipe, DecimalPipe, KeyValuePipe, NgStyle, PercentPipe, SlicePipe, UpperCasePipe } from '@angular/common';
-import { Component, computed, input, output } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
+import { FavoritesService } from '../../../../core/services/favorites.service';
+import { NotificationService } from '../../../../core/services/notification.service';
 import { Avatar } from '../../../../shared/components/avatar/avatar';
 import { EmptyState } from '../../../../shared/components/empty-state/empty-state';
 import { Icon, IconName } from '../../../../shared/components/icon/icon';
@@ -43,12 +45,16 @@ const PROJECT_LOOKS: { icon: IconName; tone: Tone }[] = [
   templateUrl: './project-card.html',
 })
 export class ProjectCard {
+  favoritesService = inject(FavoritesService);
+  private notificationService = inject(NotificationService);
+
   project = input.required<Project>();
   users = input<User[]>([]);
   projectSelected = output<Project>();
   taskFilter = input<TaskFilter>('all');
   taskStatusChange = output<ProjectTaskStatusChange>();
   taskDelete = output<ProjectTaskRef>();
+  projectDelete = output<Project>();
 
   look = computed(() => PROJECT_LOOKS[(this.project().id - 1) % PROJECT_LOOKS.length]);
   iconToneClass = computed(() => TONE_CLASSES[this.look().tone]);
@@ -100,6 +106,21 @@ export class ProjectCard {
     const ids = new Set(this.project().tasks.map((t) => t.assigneeId));
     return this.users().filter((user) => ids.has(user.id));
   });
+
+  toggleFavorite(): void {
+    const { id, name } = this.project();
+    this.favoritesService.toggle(id);
+    this.notificationService.show(
+      this.favoritesService.isFavorite(id)
+        ? `« ${name} » ajouté aux favoris`
+        : `« ${name} » retiré des favoris`,
+    );
+  }
+
+  // The card only asks for the deletion: ProjectList handles it.
+  deleteProject(): void {
+    this.projectDelete.emit(this.project());
+  }
 
   selectProject(): void {
     this.projectSelected.emit(this.project());
