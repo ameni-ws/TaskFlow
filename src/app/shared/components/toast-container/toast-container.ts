@@ -9,8 +9,11 @@ import { Icon } from '../icon/icon';
     <div aria-live="polite" class="fixed right-4 bottom-4 z-[70] flex flex-col gap-2">
       @for (notification of notificationService.notifications(); track notification.id) {
         <div
-          class="flex items-center gap-3 rounded-lg border border-line bg-white px-4 py-3 text-sm shadow-lg"
+          class="flex items-center gap-3 rounded-lg border bg-white px-4 py-3 text-sm shadow-lg {{
+            notification.kind === 'error' ? 'border-red-200 text-red-600' : 'border-line'
+          }}"
         >
+          <span aria-hidden="true">{{ notification.kind === 'error' ? '⚠' : '✓' }}</span>
           <span>{{ notification.message }}</span>
           <button
             type="button"

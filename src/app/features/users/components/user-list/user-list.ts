@@ -2,18 +2,15 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { ProjectService } from '../../../../core/services/project.service';
 import { UserService } from '../../../../core/services/user.service';
 import { EmptyState } from '../../../../shared/components/empty-state/empty-state';
-import { Modal } from '../../../../shared/components/modal/modal';
+import { Overview } from '../../../../shared/components/overview/overview';
+import { PageTitle } from '../../../../shared/components/page-title/page-title';
 import { RequestState } from '../../../../shared/components/request-state/request-state';
 import { SearchBox } from '../../../../shared/components/search-box/search-box';
-import { StatusBadge } from '../../../../shared/components/status-badge/status-badge';
-import { User } from '../../models/user.model';
-import { groupTasksByProject } from '../../utils/user-tasks';
 import { UserCard } from '../user-card/user-card';
-import { UserProjectGroup } from '../user-project-group/user-project-group';
 
 @Component({
   selector: 'app-user-list',
-  imports: [SearchBox, UserCard, EmptyState, Modal, StatusBadge, UserProjectGroup, RequestState],
+  imports: [PageTitle, Overview, SearchBox, UserCard, EmptyState, RequestState],
   templateUrl: './user-list.html',
 })
 export class UserList {
@@ -23,16 +20,10 @@ export class UserList {
   users = this.userService.users;
   projects = this.projectService.projects;
   searchTerm = signal('');
-  selectedUser = signal<User | null>(null);
 
   filteredUsers = computed(() => {
     const term = this.searchTerm().trim().toLowerCase();
     return this.users().filter((user) => user.name.toLowerCase().includes(term));
-  });
-
-  selectedGroups = computed(() => {
-    const user = this.selectedUser();
-    return user ? groupTasksByProject(this.projects(), user.id) : [];
   });
 
   // This view needs both requests: users and projects.
@@ -47,13 +38,5 @@ export class UserList {
     if (this.projectService.error()) {
       this.projectService.loadProjects();
     }
-  }
-
-  onUserSelected(user: User): void {
-    this.selectedUser.set(user);
-  }
-
-  closeDetails(): void {
-    this.selectedUser.set(null);
   }
 }

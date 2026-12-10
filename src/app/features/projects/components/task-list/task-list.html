@@ -5,8 +5,10 @@
       [assignee]="assignee(task)"
       [showAssignee]="showAssignee()"
       [editable]="canChangeStatus()"
+      [compact]="compact()"
+      [projectId]="projectId()"
       (taskStatusChange)="onStatusChange(task.id, $event)"
-      (taskDelete)="taskDelete.emit(task.id)"
+      (taskDelete)="taskDelete.emit(task)"
     ></app-task-item>
   } @empty {
     <p class="py-3 text-sm italic text-muted-ink">Aucune tâche</p>

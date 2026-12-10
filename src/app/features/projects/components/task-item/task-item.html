@@ -20,18 +20,23 @@
   <div class="min-w-0 flex-1">
     <p
       class="text-sm font-semibold"
+      [class.truncate]="compact()"
+      [title]="task().title"
       [class.text-muted-ink]="task().status === 'Terminé'"
       [class.line-through]="task().status === 'Terminé'"
     >
       {{ task().title }}
     </p>
 
-    @if (task().description) {
+    @if (task().description && !compact()) {
       <p class="mt-0.5 text-xs text-muted-ink">{{ task().description | truncate: 40 }}</p>
     }
 
-    <p class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-ink">
-      <span class="font-semibold {{ priorityClass(task().priority) }}">
+    <p
+      class="mt-1.5 flex items-center gap-x-2 gap-y-1 text-xs text-muted-ink"
+      [class.flex-wrap]="!compact()"
+    >
+      <span class="shrink-0 font-semibold whitespace-nowrap {{ priorityClass(task().priority) }}">
         @switch (task().priority) {
           @case ('Haute') {
             ▲ Haute
@@ -44,8 +49,20 @@
           }
         }
       </span>
-      <app-task-status-badge [status]="task().status" />
+      @if (compact()) {
+        <span
+          class="truncate"
+          [class.text-red-600]="overdue.isOverdue()"
+          [class.font-semibold]="overdue.isOverdue()"
+        >
+          {{ task().dueDate | deadline }}
+        </span>
+      } @else {
+        <app-task-status-badge [status]="task().status" />
+      }
     </p>
+
+    @if (!compact()) {
 
     <p
       class="mt-1 text-xs"
@@ -74,6 +91,12 @@
         >
           Passer à « {{ nextStatus() }} »
         </button>
+        <a
+          [routerLink]="['/projects', projectId(), 'tasks', task().id, 'edit']"
+          class="inline-flex items-center gap-1 rounded-md border border-line px-2 py-1 text-xs font-bold text-ink transition hover:bg-primary-soft"
+        >
+          Modifier
+        </a>
         <button
           type="button"
           (click)="deleteTask()"
@@ -84,13 +107,16 @@
         </button>
       </div>
     }
+    }
   </div>
 
   @if (showAssignee()) {
     <div class="flex shrink-0 items-center gap-2">
-      <span class="hidden text-xs text-muted-ink sm:inline">
-        {{ assignee()?.name ?? 'Non assignée' }}
-      </span>
+      @if (!compact()) {
+        <span class="hidden text-xs text-muted-ink sm:inline">
+          {{ assignee()?.name ?? 'Non assignée' }}
+        </span>
+      }
       <app-avatar [user]="assignee()" />
     </div>
   }

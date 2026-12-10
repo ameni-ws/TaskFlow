@@ -1,14 +1,18 @@
+@if (navigating()) {
+  <div role="progressbar" aria-label="Chargement de la page" class="fixed inset-x-0 top-0 z-[80] h-1">
+    <div class="h-full animate-pulse bg-primary"></div>
+  </div>
+}
+
 <div class="min-h-screen">
   <!-- Sidebar -->
   <aside
     class="fixed inset-y-0 left-0 z-20 hidden w-58 flex-col overflow-y-auto border-r border-line bg-white px-5 pt-8 pb-5 md:flex"
   >
-    <div class="flex items-center gap-2.5 text-2xl font-black text-primary">
-      <span class="grid size-8 -rotate-6 place-items-center rounded-lg bg-primary text-white">
-        <app-icon name="zap" [size]="20" />
-      </span>
+    <a routerLink="/projects" class="flex items-center gap-2.5 text-2xl font-black text-primary">
+      <app-logo />
       <span>TaskFlow<span class="text-ink">.</span></span>
-    </div>
+    </a>
 
     <div class="mt-9 mb-7 flex items-center gap-3 rounded-lg border border-line p-3">
       <span class="grid size-8 place-items-center rounded-md bg-sun font-black text-sun-ink">S</span>
@@ -20,34 +24,7 @@
     </div>
 
     <p class="mb-3 px-3 text-xs font-extrabold tracking-wide text-muted-ink">ESPACE DE TRAVAIL</p>
-    <nav class="flex flex-col gap-2">
-      <button
-        type="button"
-        (click)="view.set('task')"
-        class="flex h-11 items-center gap-3 rounded-lg px-3 text-sm transition"
-        [class.bg-primary-soft]="view() === 'task'"
-        [class.text-primary]="view() === 'task'"
-        [class.font-extrabold]="view() === 'task'"
-        [class.text-muted-ink]="view() !== 'task'"
-      >
-        <app-icon name="folder" [size]="18" />
-        <span>Mes projets</span>
-        <span class="ml-auto rounded bg-white px-1.5 py-0.5 text-xs">{{ projects().length }}</span>
-      </button>
-      <button
-        type="button"
-        (click)="view.set('user')"
-        class="flex h-11 items-center gap-3 rounded-lg px-3 text-sm transition"
-        [class.bg-primary-soft]="view() === 'user'"
-        [class.text-primary]="view() === 'user'"
-        [class.font-extrabold]="view() === 'user'"
-        [class.text-muted-ink]="view() !== 'user'"
-      >
-        <app-icon name="users" [size]="18" />
-        <span>Mon équipe</span>
-        <span class="ml-auto rounded bg-white px-1.5 py-0.5 text-xs">{{ users().length }}</span>
-      </button>
-    </nav>
+    <app-nav-links />
 
     <app-recent-projects class="mt-7 mb-5 shrink-0" />
 
@@ -72,60 +49,10 @@
   </aside>
 
   <div class="md:ml-58">
-    <app-header [view]="view()" [currentUser]="currentUser()" />
+    <app-header [pageTitle]="pageTitle()" [currentUser]="currentUser()" />
 
     <main class="mx-auto max-w-[1450px] px-4 py-8 sm:px-8 md:px-10">
-      <div class="mb-7">
-        <h1 class="text-3xl font-black">
-          {{ view() === 'task' ? 'Mes projets' : 'Mon équipe' }}<span class="text-primary">.</span>
-        </h1>
-        <p class="mt-1 text-sm text-muted-ink">
-          {{
-            view() === 'task'
-              ? 'Un peu d’organisation, beaucoup de belles idées.'
-              : 'Les bonnes idées sont encore meilleures à plusieurs.'
-          }}
-        </p>
-      </div>
-
-      <!-- Welcome banner -->
-      <section
-        class="relative mb-7 min-h-32 overflow-hidden rounded-lg border border-primary/10 bg-mist px-6 py-6"
-      >
-        <p class="mb-2 flex items-center gap-1.5 text-xs font-extrabold tracking-wide text-primary">
-          <app-icon name="sparkles" [size]="12" />
-          ON AVANCE, ENSEMBLE
-        </p>
-        <h2 class="mb-1 max-w-[60%] text-xl font-extrabold sm:max-w-none">
-          Petites tâches, grandes réussites.
-        </h2>
-        <p class="max-w-[60%] text-sm text-muted-ink sm:max-w-none">
-          Déjà {{ doneCount() }} tâches terminées. Votre équipe est sur sa lancée !
-        </p>
-        <img
-          src="mascot.png"
-          alt="Mascotte TaskFlow"
-          class="absolute -top-1 right-2 size-28 rotate-6 object-contain sm:right-10 sm:size-36"
-        />
-      </section>
-
-      <!-- Summary tiles -->
-      <div class="mb-7 grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
-        <app-summary-tile icon="folder" [value]="projects().length" label="Projets au total" tone="mist" />
-        <app-summary-tile icon="clock" [value]="inProgressCount()" label="Tâches en cours" tone="sun" />
-        <app-summary-tile icon="check-check" [value]="doneCount()" label="Tâches terminées" tone="mint" />
-        <app-summary-tile icon="users" [value]="users().length" label="Membres de l’équipe" tone="blush" />
-      </div>
-
-      <div class="mb-5">
-        <app-view-toggle [(value)]="view"></app-view-toggle>
-      </div>
-
-      @if (view() === 'task') {
-        <app-project-list></app-project-list>
-      } @else {
-        <app-user-list></app-user-list>
-      }
+      <router-outlet />
 
       <p class="mt-8 flex items-center justify-center gap-1.5 text-xs text-muted-ink">
         <app-icon name="sparkles" [size]="12" />
@@ -135,4 +62,5 @@
   </div>
 </div>
 
+<app-confirm-dialog />
 <app-toast-container />

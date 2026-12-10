@@ -1,9 +1,10 @@
+import { Id } from '../../../core/api';
 import { Task } from './task.model';
 
 export type ProjectStatus = 'En attente' | 'En cours' | 'Terminé';
 
 export interface Project {
-  id: number;
+  id: Id;
   name: string;
   description: string;
   status: ProjectStatus;
@@ -11,3 +12,8 @@ export interface Project {
   budget: number; // TND
   tasks: Task[];
 }
+
+// The fields of the project form.
+export type ProjectDraft = Pick<Project, 'name' | 'description' | 'status' | 'startDate'> & {
+  budget: number | null;
+};

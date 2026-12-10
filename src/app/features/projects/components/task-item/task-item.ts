@@ -1,5 +1,7 @@
 import { DatePipe, NgClass, NgStyle } from '@angular/common';
 import { Component, computed, input, output } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { Id } from '../../../../core/api';
 import { Avatar } from '../../../../shared/components/avatar/avatar';
 import { Icon } from '../../../../shared/components/icon/icon';
 import { TaskStatusBadge } from '../../../../shared/components/task-status-badge/task-status-badge';
@@ -28,6 +30,7 @@ const PROGRESS: Record<TaskStatus, { width: string; color: string }> = {
 @Component({
   selector: 'app-task-item',
   imports: [
+    RouterLink,
     NgClass,
     NgStyle,
     DatePipe,
@@ -49,6 +52,9 @@ export class TaskItem {
   showAssignee = input(true);
   // The action buttons are only shown where the parent handles the events.
   editable = input(false);
+  // Short fixed-height version, used in the cards.
+  compact = input(false);
+  projectId = input<Id>();
 
   taskStatusChange = output<TaskStatus>();
   taskDelete = output<void>();

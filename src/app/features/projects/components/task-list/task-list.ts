@@ -1,4 +1,5 @@
 import { Component, computed, input, output } from '@angular/core';
+import { Id } from '../../../../core/api';
 import { User } from '../../../users/models/user.model';
 import { Task, TaskStatus, TaskStatusChange } from '../../models/task.model';
 import { TaskItem } from '../task-item/task-item';
@@ -13,9 +14,12 @@ export class TaskList {
   users = input<User[]>([]);
   showAssignee = input(true);
   canChangeStatus = input(false);
+  compact = input(false);
+  // Needed for the « Modifier » link of editable tasks.
+  projectId = input<Id>();
 
   taskStatusChange = output<TaskStatusChange>();
-  taskDelete = output<number>();
+  taskDelete = output<Task>();
 
   private usersById = computed(() => new Map(this.users().map((u) => [u.id, u])));
 

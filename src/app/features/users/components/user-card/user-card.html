@@ -21,8 +21,12 @@
       </span>
     </div>
 
-    <h2 class="text-lg font-extrabold">{{ user().name | titlecase }}</h2>
-    <p class="text-sm text-muted-ink">{{ user().role }} · {{ user().email | lowercase }}</p>
+    <h2 class="truncate text-lg font-extrabold">
+      <a [routerLink]="['/users', user().id]" class="hover:text-primary hover:underline">
+        {{ user().name | titlecase }}
+      </a>
+    </h2>
+    <p class="truncate text-sm text-muted-ink">{{ user().role }} · {{ user().email | lowercase }}</p>
 
     <div class="my-4 grid grid-cols-3 gap-2 text-center">
       <div class="rounded-md bg-muted py-2 text-muted-ink">
@@ -40,26 +44,50 @@
     </div>
   </div>
 
-  <div class="flex-1 px-5 pb-3">
-    @for (group of groups(); track group.projectId) {
+  <!-- Fixed height: two tasks at most, the others are in the overlay -->
+  <div class="flex h-64 flex-col px-5 pb-3">
+    @for (group of previewGroups(); track group.projectId) {
       <app-user-project-group
+        [projectId]="group.projectId"
         [projectName]="group.projectName"
         [tasks]="group.tasks"
-      ></app-user-project-group>
+        [total]="group.total"
+        [compact]="true"
+      />
     } @empty {
-      <app-empty-state message="Aucune tâche assignée" [compact]="true"></app-empty-state>
+      <app-empty-state message="Aucune tâche assignée" [compact]="true" />
+    }
+    @if (totalCount() > 0) {
+      <button
+        type="button"
+        (click)="showTasks.set(true)"
+        class="mt-auto rounded-md border border-dashed border-line py-1.5 text-xs font-bold text-primary transition hover:bg-primary-soft"
+      >
+        Voir les tâches ({{ totalCount() }})
+      </button>
     }
   </div>
 
   <div class="flex items-center justify-between border-t border-line bg-surface px-5 py-3">
     <span class="text-xs text-muted-ink">{{ totalCount() }} tâches assignées</span>
-    <button
-      type="button"
-      (click)="selectUser()"
+    <a
+      [routerLink]="['/users', user().id]"
       class="inline-flex items-center gap-1 text-sm font-bold text-primary transition hover:underline"
     >
-      Sélectionner
+      Voir le profil
       <app-icon name="arrow-up-right" [size]="14" />
-    </button>
+    </a>
   </div>
 </article>
+
+@if (showTasks()) {
+  <app-modal [title]="user().name" subtitle="Toutes les tâches assignées" (closed)="showTasks.set(false)">
+    @for (group of groups(); track group.projectId) {
+      <app-user-project-group
+        [projectId]="group.projectId"
+        [projectName]="group.projectName"
+        [tasks]="group.tasks"
+      />
+    }
+  </app-modal>
+}

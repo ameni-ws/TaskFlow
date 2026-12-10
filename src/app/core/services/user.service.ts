@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
 import { Observable, finalize, map } from 'rxjs';
 import { User } from '../../features/users/models/user.model';
-import { API_URL, withNumericId } from '../api';
+import { API_URL, withId } from '../api';
 
 @Injectable({ providedIn: 'root' })
 export class UserService {
@@ -27,11 +27,11 @@ export class UserService {
   getUsers(): Observable<User[]> {
     return this.http
       .get<User[]>(`${API_URL}/users`)
-      .pipe(map((users) => users.map(withNumericId)));
+      .pipe(map((users) => users.map(withId)));
   }
 
   getUserById(id: number): Observable<User> {
-    return this.http.get<User>(`${API_URL}/users/${id}`).pipe(map(withNumericId));
+    return this.http.get<User>(`${API_URL}/users/${id}`).pipe(map(withId));
   }
 
   loadUsers(): void {

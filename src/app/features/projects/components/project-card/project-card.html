@@ -8,21 +8,10 @@
       </span>
       <div class="flex items-center gap-2">
         <app-status-badge [label]="project().status" [variant]="statusVariant(project().status)" />
+        <app-favorite-button [projectId]="project().id" [name]="project().name" />
         <button
           type="button"
-          (click)="toggleFavorite()"
-          [attr.aria-label]="
-            favoritesService.isFavorite(project().id) ? 'Retirer des favoris' : 'Ajouter aux favoris'
-          "
-          class="grid size-8 place-items-center rounded-md text-lg leading-none transition hover:bg-sun"
-          [class.text-amber-500]="favoritesService.isFavorite(project().id)"
-          [class.text-muted-ink]="!favoritesService.isFavorite(project().id)"
-        >
-          {{ favoritesService.isFavorite(project().id) ? '★' : '☆' }}
-        </button>
-        <button
-          type="button"
-          (click)="deleteProject()"
+          (click)="actions.deleteProject(project())"
           aria-label="Supprimer le projet"
           title="Supprimer le projet"
           class="grid size-8 place-items-center rounded-md text-muted-ink transition hover:bg-red-50 hover:text-red-600"
@@ -32,55 +21,10 @@
       </div>
     </div>
 
-    <h2 class="mb-1 text-lg font-extrabold">{{ project().name | uppercase }}</h2>
-    <p class="min-h-10 text-sm text-muted-ink">{{ project().description }}</p>
+    <h2 class="mb-1 line-clamp-2 h-14 text-lg font-extrabold" [title]="project().name">{{ project().name | uppercase }}</h2>
+    <p class="line-clamp-2 h-10 text-sm text-muted-ink" [title]="project().description">{{ project().description }}</p>
 
-    <dl class="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-      <div>
-        <dt class="text-xs text-muted-ink">Début</dt>
-        <dd class="font-semibold">{{ project().startDate | date: 'dd MMMM y' }}</dd>
-      </div>
-      <div>
-        <dt class="text-xs text-muted-ink">Budget</dt>
-        <dd class="font-semibold">{{ project().budget | currency: 'TND' : 'code' : '1.2-2' }}</dd>
-      </div>
-      @if (project().tasks.length > 0) {
-        <div>
-          <dt class="text-xs text-muted-ink">Réalisation</dt>
-          <dd class="font-semibold">
-            {{ completionRate() | percent: '1.0-0' }}
-            <span class="font-normal text-muted-ink">
-              · {{ doneCount() }}/{{ project().tasks.length }} terminées
-            </span>
-          </dd>
-        </div>
-        <div>
-          <dt class="text-xs text-muted-ink">Coût moyen / tâche</dt>
-          <dd class="font-semibold">{{ averageCost() | number: '1.0-0' }} TND</dd>
-        </div>
-      }
-    </dl>
-
-    @if (project().tasks.length > 0) {
-      <div class="mt-4 h-2 w-full rounded-full bg-gray-200">
-        <div
-          class="h-2 rounded-full transition-all"
-          [ngStyle]="{ width: completionRate() * 100 + '%', 'background-color': barColor }"
-        ></div>
-      </div>
-    }
-
-    <p class="mt-2 text-sm font-semibold text-primary">
-      @if (project().tasks.length === 0) {
-        Aucune tâche pour le moment
-      } @else if (completionRate() === 1) {
-        Projet terminé
-      } @else if (completionRate() > 0) {
-        En progression
-      } @else {
-        Pas encore démarré
-      }
-    </p>
+    <app-project-progress class="mt-3" [project]="project()" />
 
     <div class="mt-3 flex flex-wrap gap-2">
       @for (entry of priorityCounts() | keyvalue; track entry.key) {
@@ -91,43 +35,63 @@
     </div>
   </div>
 
-  <div class="mt-4 flex-1 px-5">
+  <!-- Fixed height: every card has the same size, whatever its number of tasks -->
+  <div class="mt-4 flex h-48 flex-col gap-2 px-5">
     @if (project().tasks.length > 0) {
       <app-task-list
-        [tasks]="visibleTasks() | slice: 0 : 3"
+        [tasks]="visibleTasks() | slice: 0 : 2"
         [users]="users()"
-        [canChangeStatus]="true"
-        (taskStatusChange)="onTaskStatusChange($event)"
-        (taskDelete)="onTaskDelete($event)"
-      ></app-task-list>
-      @if (hiddenTaskCount() > 0) {
-        <p class="mt-2 text-xs text-muted-ink">
-          + {{ hiddenTaskCount() }} autre{{ hiddenTaskCount() > 1 ? 's' : '' }} tâche{{ hiddenTaskCount() > 1 ? 's' : '' }}
-          (voir « Sélectionner »)
-        </p>
-      }
+        [compact]="true"
+      />
+      <button
+        type="button"
+        (click)="showTasks.set(true)"
+        class="mt-auto rounded-md border border-dashed border-line py-1.5 text-xs font-bold text-primary transition hover:bg-primary-soft"
+      >
+        Voir les tâches ({{ project().tasks.length }})
+      </button>
     } @else {
-      <div class="pb-4">
-        <app-empty-state message="Aucune tâche pour le moment" [compact]="true" />
-      </div>
+      <app-empty-state message="Aucune tâche pour le moment" [compact]="true" />
     }
   </div>
 
-  <div class="mt-3 flex items-center justify-between border-t border-line bg-surface px-5 py-3">
-    <div class="flex -space-x-2">
+  <div class="mt-3 flex h-14 items-center border-t border-line bg-surface px-5">
+    <div class="flex -space-x-1">
       @for (member of members(); track member.id) {
         <span class="rounded-full ring-2 ring-white"><app-avatar [user]="member" /></span>
       } @empty {
         <span class="text-xs text-muted-ink">Prêt à démarrer</span>
       }
     </div>
-    <button
-      type="button"
-      (click)="selectProject()"
-      class="inline-flex items-center gap-1 text-sm font-bold text-primary transition hover:underline"
+  </div>
+
+  <div
+    class="flex flex-wrap items-center justify-between gap-2 border-t border-line px-5 py-3 text-xs font-bold whitespace-nowrap text-primary"
+  >
+    <a [routerLink]="['/projects', project().id, 'tasks', 'new']" class="hover:underline">
+      + Ajouter une tâche
+    </a>
+    <a [routerLink]="['/projects', project().id, 'edit']" class="hover:underline">Modifier</a>
+    <a
+      [routerLink]="['/projects', project().id]"
+      class="inline-flex items-center gap-1 hover:underline"
     >
-      Sélectionner
+      Voir le détail
       <app-icon name="arrow-up-right" [size]="14" />
-    </button>
+    </a>
   </div>
 </article>
+
+<!-- Outside the article: its hover effect would otherwise trap the overlay inside the card -->
+@if (showTasks()) {
+  <app-modal [title]="project().name" subtitle="Toutes les tâches" (closed)="showTasks.set(false)">
+    <app-task-list
+      [tasks]="visibleTasks()"
+      [users]="users()"
+      [projectId]="project().id"
+      [canChangeStatus]="true"
+      (taskStatusChange)="actions.changeTaskStatus($event.taskId, $event.status)"
+      (taskDelete)="actions.deleteTask($event)"
+    />
+  </app-modal>
+}

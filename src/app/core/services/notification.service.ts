@@ -1,8 +1,11 @@
 import { Injectable, signal } from '@angular/core';
 
+export type NotificationKind = 'success' | 'error';
+
 export interface AppNotification {
   id: number;
   message: string;
+  kind: NotificationKind;
 }
 
 const DURATION_MS = 3000;
@@ -14,10 +17,15 @@ export class NotificationService {
 
   private nextId = 1;
 
-  show(message: string): void {
+  show(message: string, kind: NotificationKind = 'success'): void {
     const id = this.nextId++;
-    this._notifications.update((list) => [...list, { id, message }]);
-    setTimeout(() => this.dismiss(id), DURATION_MS);
+    this._notifications.update((list) => [...list, { id, message, kind }]);
+    // Errors stay a bit longer: there is more to read.
+    setTimeout(() => this.dismiss(id), kind === 'error' ? DURATION_MS * 2 : DURATION_MS);
+  }
+
+  error(message: string): void {
+    this.show(message, 'error');
   }
 
   dismiss(id: number): void {

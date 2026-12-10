@@ -1,0 +1,25 @@
+<form [formGroup]="form" (ngSubmit)="onSubmit()" class="mt-4 grid gap-4 sm:grid-cols-2">
+  <div>
+    <label class="field-label required" for="comment-author">Auteur</label>
+    <input id="comment-author" type="text" class="input" formControlName="author" appShowError />
+  </div>
+  <div>
+    <label class="field-label required" for="comment-email">Email</label>
+    <input id="comment-email" type="email" class="input" formControlName="email" appShowError />
+  </div>
+  <div class="sm:col-span-2">
+    <label class="field-label required" for="comment-content">Commentaire</label>
+    <textarea
+      id="comment-content"
+      rows="3"
+      class="input"
+      formControlName="content"
+      appShowError
+    ></textarea>
+  </div>
+  <div class="flex justify-end sm:col-span-2">
+    <button type="submit" class="btn btn-primary" [disabled]="status() !== 'VALID' || save.saving()">
+      {{ save.saving() ? 'Envoi…' : status() === 'PENDING' ? 'Vérification…' : 'Ajouter commentaire' }}
+    </button>
+  </div>
+</form>

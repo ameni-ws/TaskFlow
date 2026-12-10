@@ -1,8 +1,9 @@
+import { Id } from '../../../core/api';
 import { Project } from '../../projects/models/project.model';
 import { Task } from '../../projects/models/task.model';
 
 export interface ProjectTasks {
-  projectId: number;
+  projectId: Id;
   projectName: string;
   tasks: Task[];
 }

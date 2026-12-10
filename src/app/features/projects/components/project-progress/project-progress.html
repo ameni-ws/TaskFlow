@@ -1,0 +1,50 @@
+<dl class="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+  <div>
+    <dt class="text-xs text-muted-ink">Début</dt>
+    <dd class="font-semibold">{{ project().startDate | date: 'dd MMMM y' }}</dd>
+  </div>
+  <div>
+    <dt class="text-xs text-muted-ink">Budget</dt>
+    <dd class="font-semibold">{{ project().budget | currency: 'TND' : 'code' : '1.2-2' }}</dd>
+  </div>
+  <div>
+    <dt class="text-xs text-muted-ink">Réalisation</dt>
+    <dd class="truncate font-semibold">
+      @if (project().tasks.length > 0) {
+        {{ completionRate() | percent: '1.0-0' }}
+        <span class="font-normal text-muted-ink">· {{ doneCount() }}/{{ project().tasks.length }}</span>
+      } @else {
+        —
+      }
+    </dd>
+  </div>
+  <div>
+    <dt class="text-xs text-muted-ink">Coût moyen / tâche</dt>
+    <dd class="font-semibold">
+      @if (project().tasks.length > 0) {
+        {{ averageCost() | number: '1.0-0' }} TND
+      } @else {
+        —
+      }
+    </dd>
+  </div>
+</dl>
+
+<div class="mt-4 h-2 w-full rounded-full bg-gray-200">
+  <div
+    class="h-2 rounded-full transition-all"
+    [ngStyle]="{ width: completionRate() * 100 + '%', 'background-color': barColor() }"
+  ></div>
+</div>
+
+<p class="mt-2 text-sm font-semibold text-primary">
+  @if (project().tasks.length === 0) {
+    Aucune tâche pour le moment
+  } @else if (completionRate() === 1) {
+    Projet terminé
+  } @else if (completionRate() > 0) {
+    En progression
+  } @else {
+    Pas encore démarré
+  }
+</p>

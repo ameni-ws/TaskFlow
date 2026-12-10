@@ -1,0 +1,81 @@
+<form [formGroup]="form" (ngSubmit)="onSubmit()" class="card">
+  <h3 class="text-lg font-extrabold">{{ task() ? 'Modifier la tâche' : 'Nouvelle tâche' }}</h3>
+  <p class="mt-1 mb-5 text-xs text-muted-ink">
+    Les champs marqués d’une <span class="font-bold text-red-600">*</span> sont obligatoires.
+  </p>
+
+  <div class="grid gap-4 sm:grid-cols-2">
+    <div class="sm:col-span-2">
+      <label class="field-label required" for="task-title">Titre</label>
+      <input id="task-title" type="text" class="input" formControlName="title" appShowError />
+    </div>
+
+    <div class="sm:col-span-2">
+      <label class="field-label" for="task-description">Description</label>
+      <textarea
+        id="task-description"
+        rows="3"
+        class="input"
+        formControlName="description"
+        appShowError
+      ></textarea>
+      <p class="mt-1 text-right text-xs text-muted-ink">
+        {{ form.controls.description.value.length }}/200
+      </p>
+    </div>
+
+    <div>
+      <label class="field-label required" for="task-priority">Priorité</label>
+      <select id="task-priority" class="input" formControlName="priority" appShowError>
+        @for (priority of priorities; track priority) {
+          <option [value]="priority">{{ priority }}</option>
+        }
+      </select>
+    </div>
+
+    <div>
+      <label class="field-label required" for="task-status">Statut</label>
+      <select id="task-status" class="input" formControlName="status" appShowError>
+        @for (status of statuses; track status) {
+          <option [value]="status">{{ status }}</option>
+        }
+      </select>
+    </div>
+
+    <div>
+      <label class="field-label required" for="task-due">Date d’échéance</label>
+      <input
+        id="task-due"
+        type="date"
+        class="input"
+        [attr.min]="today"
+        formControlName="dueDate"
+        appShowError
+      />
+    </div>
+
+    <div>
+      <label class="field-label" for="task-assignee">Utilisateur assigné</label>
+      <select id="task-assignee" class="input" formControlName="assigneeId" appShowError>
+        <option [ngValue]="null">Non assignée</option>
+        @for (user of users(); track user.id) {
+          <option [ngValue]="user.id">{{ user.name }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  <!-- Group validator: coherence between status and due date -->
+  @if (form.hasError('doneWithoutDueDate')) {
+    <p role="alert" class="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-600">
+      Une tâche « Terminé » doit avoir une date d’échéance.
+    </p>
+  }
+
+  <app-form-actions
+    [label]="task() ? 'Modifier la tâche' : 'Ajouter la tâche'"
+    [disabled]="form.invalid"
+    [saving]="saving()"
+    (cancelled)="cancelled.emit()"
+  />
+</form>

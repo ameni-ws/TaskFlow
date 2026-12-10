@@ -8,3 +8,10 @@ export function daysUntil(isoDate: string): number {
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   return Math.round((due.getTime() - today.getTime()) / DAY_MS);
 }
+
+// Today as 'YYYY-MM-DD', in local time.
+export function todayIso(): string {
+  const now = new Date();
+  const pad = (value: number) => String(value).padStart(2, '0');
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}

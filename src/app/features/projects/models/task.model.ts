@@ -20,13 +20,5 @@ export interface TaskStatusChange {
   status: TaskStatus;
 }
 
-// Same event once ProjectCard has added the project it belongs to.
-export interface ProjectTaskStatusChange extends TaskStatusChange {
-  projectId: number;
-}
-
-// Identifies one task inside one project (used by the delete event).
-export interface ProjectTaskRef {
-  projectId: number;
-  taskId: number;
-}
+// A task as typed in the form, before it gets an id.
+export type TaskDraft = Omit<Task, 'id'>;

@@ -1,10 +1,10 @@
-import { Component, input, output } from '@angular/core';
+import { Component, ElementRef, inject, input, output } from '@angular/core';
 import { Icon } from '../icon/icon';
 
 @Component({
   selector: 'app-modal',
   imports: [Icon],
-  host: { '(document:keydown.escape)': 'closed.emit()' },
+  host: { '(document:keydown.escape)': 'onEscape()' },
   template: `
     <div
       class="fixed inset-0 z-50 flex items-center justify-center bg-ink/35 p-4 backdrop-blur-sm"
@@ -42,4 +42,13 @@ export class Modal {
   title = input.required<string>();
   subtitle = input('');
   closed = output<void>();
+
+  private host: HTMLElement = inject(ElementRef).nativeElement;
+
+  onEscape(): void {
+    const open = document.querySelectorAll('app-modal');
+    if (open[open.length - 1] === this.host) {
+      this.closed.emit();
+    }
+  }
 }

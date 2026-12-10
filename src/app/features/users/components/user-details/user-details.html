@@ -1,0 +1,38 @@
+<a routerLink="/users" class="mb-4 inline-block text-sm font-bold text-primary hover:underline">
+  ← Toute l’équipe
+</a>
+
+<app-request-state
+  [loading]="user.isLoading()"
+  [error]="user.error() ? 'Impossible de charger cet utilisateur.' : null"
+  (retry)="user.reload()"
+/>
+
+@if (user.hasValue()) {
+  @let profile = user.value();
+  <section class="card">
+    <div class="flex flex-wrap items-center gap-4">
+      <app-avatar [user]="profile" [large]="true" />
+      <div class="mr-auto">
+        <h1 class="text-2xl font-black">{{ profile.name }}</h1>
+        <p class="text-sm text-muted-ink">{{ profile.role }} · {{ profile.email }}</p>
+      </div>
+      <app-status-badge
+        [label]="profile.active ? 'Actif' : 'Inactif'"
+        [variant]="profile.active ? 'done' : 'off'"
+      />
+    </div>
+
+    @for (group of groups(); track group.projectId) {
+      <app-user-project-group
+        [projectId]="group.projectId"
+        [projectName]="group.projectName"
+        [tasks]="group.tasks"
+      />
+    } @empty {
+      <div class="mt-4">
+        <app-empty-state message="Aucune tâche assignée" [compact]="true" />
+      </div>
+    }
+  </section>
+}

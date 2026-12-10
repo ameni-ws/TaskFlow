@@ -1,11 +1,15 @@
-<app-request-state
-  [loading]="projectService.loading()"
-  [error]="projectService.error()"
-  (retry)="projectService.loadProjects()"
-/>
+<app-page-title title="Mes projets" subtitle="Un peu d’organisation, beaucoup de belles idées." />
+<app-overview />
 
-<div class="mb-6 max-w-md">
-  <app-search-box [(value)]="searchTerm" placeholder="Rechercher un projet..." />
+<div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+  <div class="w-full max-w-md">
+    <app-search-box
+      [value]="searchTerm()"
+      (valueChange)="onSearch($event)"
+      placeholder="Rechercher un projet..."
+    />
+  </div>
+  <a routerLink="/projects/new" class="btn btn-primary">+ Nouveau projet</a>
 </div>
 
 <div class="mb-4 flex flex-wrap items-center gap-2">
@@ -29,46 +33,7 @@
   </div>
 </div>
 
-<div class="grid grid-cols-1 items-start gap-5 md:grid-cols-2 xl:grid-cols-3">
-  @for (project of filteredProjects(); track project.id) {
-    <app-project-card
-      [project]="project"
-      [users]="users()"
-      (projectSelected)="onProjectSelected($event)"
-      [taskFilter]="taskFilter()"
-      (taskStatusChange)="onTaskStatusChange($event)"
-      (taskDelete)="onTaskDelete($event)"
-      (projectDelete)="onProjectDelete($event)"
-    ></app-project-card>
-  } @empty {
-    @if (!projectService.loading() && !projectService.error()) {
-      <div class="col-span-full">
-        <app-empty-state message="Aucun projet trouvé."></app-empty-state>
-      </div>
-    }
-  }
-</div>
+<app-project-grid [projects]="filteredProjects()" [taskFilter]="taskFilter()" />
 
 <!-- Same id as in UserList: providedIn: 'root' gives a single instance -->
 <p class="mt-4 text-right text-xs text-muted-ink">ProjectService #{{ projectService.instanceId }}</p>
-
-@if (selectedProject(); as project) {
-  <app-modal [title]="project.name" [subtitle]="project.description" (closed)="closeDetails()">
-    <div class="mb-3">
-      <app-status-badge [label]="project.status" [variant]="statusVariant(project.status)" />
-    </div>
-    @if (project.tasks.length > 0) {
-      <app-task-list
-        [tasks]="project.tasks"
-        [users]="users()"
-        [canChangeStatus]="true"
-        (taskStatusChange)="
-          onTaskStatusChange({ projectId: project.id, taskId: $event.taskId, status: $event.status })
-        "
-        (taskDelete)="onTaskDelete({ projectId: project.id, taskId: $event })"
-      ></app-task-list>
-    } @else {
-      <app-empty-state message="Aucune tâche pour le moment" [compact]="true"></app-empty-state>
-    }
-  </app-modal>
-}

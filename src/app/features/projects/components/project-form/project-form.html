@@ -1,0 +1,110 @@
+<form #projectForm="ngForm" (ngSubmit)="onSubmit(projectForm)" class="card max-w-2xl">
+  <h2 class="text-xl font-extrabold">
+    {{ projectToEdit() ? 'Modifier le projet' : 'Nouveau projet' }}
+  </h2>
+  <p class="mt-1 mb-5 text-xs text-muted-ink">
+    Les champs marqués d’une <span class="font-bold text-red-600">*</span> sont obligatoires.
+  </p>
+
+  <fieldset ngModelGroup="general" #general="ngModelGroup" class="space-y-4">
+    <legend class="sr-only">Informations générales</legend>
+    <p class="flex items-center justify-between text-sm font-extrabold">
+      Informations générales
+      <span class="text-xs" [class]="general.valid ? 'text-mint-ink' : 'text-muted-ink'">
+        {{ general.valid ? '✓ Section complète' : 'À compléter' }}
+      </span>
+    </p>
+
+    <div>
+      <label class="field-label required" for="project-name">Nom du projet</label>
+      <input
+        id="project-name"
+        name="name"
+        type="text"
+        class="input"
+        placeholder="Ex. Refonte du site web"
+        [(ngModel)]="project.name"
+        required
+        minlength="3"
+        appNotBlank
+        appShowError
+      />
+    </div>
+
+    <div>
+      <label class="field-label required" for="project-description">Description</label>
+      <textarea
+        id="project-description"
+        name="description"
+        rows="3"
+        class="input"
+        [(ngModel)]="project.description"
+        required
+        minlength="10"
+        appNotBlank
+        appShowError
+      ></textarea>
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div>
+        <label class="field-label required" for="project-status">Statut</label>
+        <select
+          id="project-status"
+          name="status"
+          class="input"
+          [(ngModel)]="project.status"
+          required
+          appShowError
+        >
+          <option value="" disabled>Choisir un statut</option>
+          @for (status of statuses; track status) {
+            <option [value]="status">{{ status }}</option>
+          }
+        </select>
+      </div>
+      <div>
+        <label class="field-label required" for="project-start">Date de début</label>
+        <input
+          id="project-start"
+          name="startDate"
+          type="date"
+          class="input"
+          [(ngModel)]="project.startDate"
+          required
+          appShowError
+        />
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset ngModelGroup="financial" #financial="ngModelGroup" class="mt-6 border-t border-line pt-5">
+    <legend class="sr-only">Informations financières</legend>
+    <p class="mb-4 flex items-center justify-between text-sm font-extrabold">
+      Informations financières
+      <span class="text-xs" [class]="financial.valid ? 'text-mint-ink' : 'text-muted-ink'">
+        {{ financial.valid ? '✓ Section complète' : 'À compléter' }}
+      </span>
+    </p>
+
+    <label class="field-label required" for="project-budget">Budget (TND)</label>
+    <input
+      id="project-budget"
+      name="budget"
+      type="number"
+      step="any"
+      class="input"
+      [(ngModel)]="project.budget"
+      required
+      appPositive
+      appShowError
+    />
+  </fieldset>
+
+  <app-form-actions
+    [label]="projectToEdit() ? 'Modifier le projet' : 'Ajouter le projet'"
+    [disabled]="!!projectForm.invalid"
+    [saving]="saving()"
+    (cancelled)="cancelled.emit()"
+  />
+</form>

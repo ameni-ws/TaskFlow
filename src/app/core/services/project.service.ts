@@ -1,9 +1,9 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
-import { Observable, finalize, map } from 'rxjs';
+import { Observable, catchError, finalize, map, tap } from 'rxjs';
 import { Project } from '../../features/projects/models/project.model';
-import { ProjectTaskRef, ProjectTaskStatusChange } from '../../features/projects/models/task.model';
-import { API_URL, withNumericId } from '../api';
+import { API_URL, Id, withId } from '../api';
+import { failWith } from '../utils/save';
 
 @Injectable({ providedIn: 'root' })
 export class ProjectService {
@@ -30,7 +30,15 @@ export class ProjectService {
   getProjects(): Observable<Project[]> {
     return this.http
       .get<Project[]>(`${API_URL}/projects`)
-      .pipe(map((projects) => projects.map(withNumericId)));
+      .pipe(map((projects) => projects.map(withId)));
+  }
+
+  // Also refreshes the shared signal with the project received.
+  getProjectById(id: Id): Observable<Project> {
+    return this.http.get<Project>(`${API_URL}/projects/${id}`).pipe(
+      map(withId),
+      tap((project) => this.store(project)),
+    );
   }
 
   loadProjects(): void {
@@ -48,33 +56,37 @@ export class ProjectService {
       });
   }
 
-  // The changes below are kept in memory only: db.json is not modified.
-  deleteProject(projectId: number): void {
-    this._projects.update((projects) => projects.filter((project) => project.id !== projectId));
-  }
-
-  // Immutable update: new array, new project and new task objects, nothing is mutated.
-  changeTaskStatus({ projectId, taskId, status }: ProjectTaskStatusChange): void {
-    this._projects.update((projects) =>
-      projects.map((project) =>
-        project.id !== projectId
-          ? project
-          : {
-              ...project,
-              tasks: project.tasks.map((task) => (task.id === taskId ? { ...task, status } : task)),
-            },
-      ),
+  // The id is chosen by json-server.
+  addProject(project: Omit<Project, 'id'>): Observable<Project> {
+    return this.http.post<Project>(`${API_URL}/projects`, project).pipe(
+      map(withId),
+      tap((created) => this.store(created)),
+      catchError(failWith('Impossible d’ajouter le projet.')),
     );
   }
 
-  // Immutable removal of one task from one project.
-  deleteTask({ projectId, taskId }: ProjectTaskRef): void {
+  // PATCH: only the fields given are changed.
+  updateProject(id: Id, changes: Partial<Project>): Observable<Project> {
+    return this.http.patch<Project>(`${API_URL}/projects/${id}`, changes).pipe(
+      map(withId),
+      tap((updated) => this.store(updated)),
+      catchError(failWith('Impossible d’enregistrer le projet.')),
+    );
+  }
+
+  deleteProject(id: Id): Observable<unknown> {
+    return this.http.delete(`${API_URL}/projects/${id}`).pipe(
+      tap(() => this._projects.update((projects) => projects.filter((p) => p.id !== id))),
+      catchError(failWith('Impossible de supprimer le projet.')),
+    );
+  }
+
+  // Immutable update of the signal: replaces the project, or appends it when it is new.
+  private store(project: Project): void {
     this._projects.update((projects) =>
-      projects.map((project) =>
-        project.id !== projectId
-          ? project
-          : { ...project, tasks: project.tasks.filter((task) => task.id !== taskId) },
-      ),
+      projects.some((p) => p.id === project.id)
+        ? projects.map((p) => (p.id === project.id ? project : p))
+        : [...projects, project],
     );
   }
 }
